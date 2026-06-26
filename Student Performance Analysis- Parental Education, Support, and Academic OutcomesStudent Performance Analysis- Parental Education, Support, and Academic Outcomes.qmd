@@ -1,0 +1,157 @@
+---
+title: "Final Project Step 3"
+format: pdf
+editor: visual
+---
+
+:::: callout
+::: {style="text-align: center"}
+[**STUDENT NAME**]{style="color: blue;"}
+:::
+
+-   Adaly Prieto (adalyprieto)
+-   Chinyee Nah (cnah)
+-   Gerald Ayers (gayers)
+-   Arnav Rathnam (arnavrathnam)
+-   Ryan Park (ryanpark)
+::::
+
+## 1.1 Data Analysis
+
+Based on our chosen dataset, research questions, and hypotheses, we plan to use a combination of hypothesis testing and regression analysis to analyze our data.
+
+For our first hypothesis, we plan to use hypothesis testing to compare the variable "higher" (whether or not a student wants to take higher education) with other variables such as each level of higher education (0-4) each parent has reached, which are labeled under Medu (Mother's Education) and Fedu (Father's Education). Specifically, tests such as the t-test can help us determine if there is any significant relationship between categorical variables. For this test, we assume that our data is categorical and independent of one another. In addition, if data can be organized in a contingency table, each cell of the table must be mutually exclusive, as well as have an expected value greater than 5.
+
+For our second and third hypotheses, we plan to use linear regression analysis to explore whether categorical variables such as amount of free time, or having familial support or school support have an impact on students' grades. When using linear regression, we assume that our data is normal and independent, with constant variance and that independent variables are not highly correlated. Since we have a very large sample size, we can use the central limit theorem to claim that our data meets the normality assumption. We hope that by using regression analysis for these questions, it will give us insight to any relationships between an independent variable (free time, school support, family support) and a dependent variable (grades).
+
+## 1.2 Evaluation and Interpretation
+
+### First hypothesis
+
+Mother's education:\
+Null Hypothesis $H_0 = 0$: The mothers education level has no significant effect on the students desire to take higher education.\
+Alternative Hypothesis $H_1 \neq 0$: The mothers education level HAS significant effect on the students desire to take higher education.
+
+Father's education:\
+Null Hypothesis $H_0 = 0$: The fathers education level has no significant effect on the students desire to take higher education.\
+Alternative Hypothesis $H_1 \neq 0$: The fathers education level HAS significant effect on the students desire to take higher education.
+
+```{r}
+library(dplyr)
+student_data <- read.csv("student-mat.csv", sep = ";", stringsAsFactors = FALSE)
+
+t.test(Medu ~ higher, student_data)
+t.test(Fedu ~ higher, student_data)
+```
+
+Mother's relationship:\
+Based on the t-test, the p-value for the relationship between the mother's education and student's desire to pursue higher education is 0.00143 which is less than the level of significance $\alpha = 0.05$. Thus we reject the null hypothesis which tells us that the mother's education level does have a significant effect on the students desire to take higher education. The 95% confidence interval is (-1.32,-0.364).
+
+Father's relationship:\
+Based on the t-test, the p-value for the relationship between the father's education and student's desire to pursue higher education is 0.0002823 which is less than the level of significance $\alpha = 0.05$. Thus we reject the null hypothesis which tells us that the father's education level does have a significant effect on the students desire to take higher education. The 95% confidence interval is (-1.282, -0.448).
+
+### Second & Third hypotheses
+
+```{r}
+library(dplyr)
+student_data <- read.csv("student-mat.csv", sep = ";", stringsAsFactors = FALSE)
+
+mod1 <- lm(G3 ~ freetime + schoolsup + famsup, data = student_data)
+mod2 <- lm(G2 ~ freetime + schoolsup + famsup, data = student_data)
+mod3 <- lm(G1 ~ freetime + schoolsup + famsup, data = student_data)
+summary(mod1)
+summary(mod2)
+summary(mod3)
+
+preds1 <- predict(mod1, student_data)
+resids1 <- student_data$G3 - preds1
+rmse1 <- sqrt(mean(resids1^2))
+rmse1
+
+preds2 <- predict(mod2, student_data)
+resids2 <- student_data$G2 - preds2
+rmse2 <- sqrt(mean(resids2^2))
+rmse2
+
+preds3 <- predict(mod3, student_data)
+resids3 <- student_data$G1 - preds3
+rmse3 <- sqrt(mean(resids3^2))
+rmse3
+```
+
+The model does a better job at predicting earlier grades (G1) which is about a 3.23 error and (G2) is about a 3.73 error compared to the final grades (G3) which is about a 4.56 point error. Grades run from 0-20, so this tells us that our RMSE value for final grades \~ 4.56 means it is off by approximately 4.5 points. For first period grade our RMSE is about 3.23 and 3.73 for second period grade. This means they are off by approximately 3.23 and 3.73 for respectively. Thus these large errors do not show most of the variation in the student's scores. Our $R^2$ values for each model is 0.007858 (G3), 0.01634 (G2), 0.04914 (G1) (taken from Multiple R-squared). $R^2$ for G3 tells us that for the three predictors together, they explain only 0.79% of the variation in final grades. $R^2$ for G2 tells us that only 1.6% of variation is explained in second period grades, and G1 tells us that only 4.9% of variation is explained by first period grades. Thus, the amount of free time, or having familial support or school support does not tell us about the impact on students' grades.
+
+## 1.3 Interpretation of Results
+
+The results from our hypothesis tests and regression analyses provide meaningful insights into how various socio-educational factors influence students' aspirations toward higher education and their academic performance.
+
+For the First Hypothesis, the t-tests conducted for both mother's education and father's education reveal statistically significant relationships with a student's desire to purse higher education. Both p-values, 0.00143 for mother's education and 0.0002823 for father's education, fall well below the 0.05 significance threshold. This lead us to reject the null hypotheses, implying that the education attainment of parents exerts a measurable and meaningful influence on a student's academic ambitions. The negative bounds of the 95% confidence intervals suggest a decreasing likelihood of pursuing higher education as parental education decreases. This reaffirms the positive role of parental academic background in shaping student aspirations.
+
+For the Second and Third Hypotheses, we examined the influence of free time, school support, and family support on student's academic performance (grades G1, G2, and G3). In order to explore these influences, we employed linear regression models. The models yielded low $R^2$ values:
+
+-   0.0079 for G3 (final grade)
+
+-   0.0163 for G2 (second period grade)
+
+-   0.0491 for G1 (first period grade)
+
+These results indicate that these predictors collectively explain less than 5% of the variability in students' grades at any stage. The RMSE values further reinforce the limited predictive utility of these models. This is especially evident for G3, where an RMSE of \~4.56 suggests considerable error relative to a 20 point scale. In comparison, G1 and G2 RMSEs of \~3.23 and \~3.73, respectively, imply slightly better predictive performance, yet still reflect substantial unexplained variation.
+
+Overall, the strong associations found in the first hypothesis contrast starkly with the weak predictive power of the second and third models. This suggests that structural parental factors, such as education level, may be more foundational in shaping educational aspirations. In contrast, proximal behavioral and support variables, such as free time, school support, and family support, may not independently drive measurable changes in academic outcomes.
+
+Notably, these findings also underscore a broader pattern in educational research: motivational determinants (like aspirations influenced by parental education) may differ significantly from performance determinants. This difference likely stems from the fact that performance determinants are often multifactorial and influenced by unobserved variables such as internal motivation, cognitive ability, classroom environment, and mental health.
+
+This disjunction invites further exploration into non-linear or interaction models. It also suggests that while family and institutional support may be necessary, they are not sufficient in isolation to predict student success as measured by grades. These insights advocate for a more holistic, multi-dimensional approach in future educational research and intervention design.
+
+## 1.4 Visualizations
+
+```{r Visualization Medu/Fedu}
+library(ggplot2)
+ggplot(student_data, aes(x=higher, y=Fedu)) + geom_boxplot(fill = "lightblue") + ggtitle("Father's Education vs Student Desire for Higher Ed.")
+ggplot(student_data, aes(x=higher, y=Medu)) + geom_boxplot(fill = "lightgreen") + ggtitle("Mother's Education vs Student Desire for Higher Ed.")
+
+```
+
+These plots show how the student's Father and Mother education affect the student's desire to pursue higher education. From the plot of Father's education, we can see students that said yes to wanting to pursue higher education have fathers with an average education level of 3 which is significantly higher than that of the student's who said no, which has an average around 1.5. This shows that the Father's education level has a significant affect on if the student wants to pursue higher education and student's with father's with higher levels of education are more likely to want to purse higher education themselves as was shown by the above t-test. The same results can be seen for the plot of Mother's Education in which the average education levels of the mother's for students that said yes to wanting to pursue higher education was 3, which was significantly higher than those who said no which was at 2. This shows that the Mother's education level has a significant affect on if the student wants to pursue higher education and students with mother's with higher levels of education are more likely to want to purse higher education themselves as was shown by the above t-test. Although both are significant, we can see the father's education level has a stronger significance since the plot for Father's education show a more pronounced difference between the Yes and No groups and the t-test has a lower p-value than that of the test for Mother's education level.
+
+```{r Visualizations for famsup}
+ggplot(student_data, aes(x=famsup, y=G1)) + geom_boxplot(fill = "red") + 
+  labs(x = "Family Support", y = "1st Period Grade (0-20)") + ggtitle("1st Period Grade vs Family Support")
+ggplot(student_data, aes(x=famsup, y=G2)) + geom_boxplot(fill = "orange") +
+  labs(x = "Family Support", y = "2nd Period Grade (0-20)") + ggtitle("2nd Period Grade vs Family Support")
+ggplot(student_data, aes(x=famsup, y=G3)) + geom_boxplot(fill = "green") +
+  labs(x = "Family Support", y = "3rd Period Grade (0-20)") + ggtitle("3rd Period Grade vs Family Support")
+```
+
+These plots examine the grades of students in their first 3 periods and how the grades are affected by if the student receives family support. From these plots we can see that there's no significant difference between the average grades of students that do or don't receive family support. The mean is higher for students without family support compared to with support for certain periods and lower for others. The p-value from the linear regression model with family support as a predictor also shows that family support isn't significant for predicting the grades in any of the 3 models.
+
+```{r Visualizations for schoolsup}
+ggplot(student_data, aes(x=schoolsup, y=G1)) + geom_boxplot(fill = "purple") + 
+  labs(x = "Extra School Support Support", y = "1st Period Grade (0-20)") + ggtitle("1st Period Grade vs School Support")
+ggplot(student_data, aes(x=schoolsup, y=G2)) + geom_boxplot(fill = "blue") +
+  labs(x = "Extra School Support", y = "2nd Period Grade (0-20)") + ggtitle("2nd Period Grade vs School Support")
+ggplot(student_data, aes(x=schoolsup, y=G3)) + geom_boxplot(fill = "yellow") +
+  labs(x = "Extra School Support", y = "3rd Period Grade (0-20)") + ggtitle("3rd Period Grade vs School Support")
+
+```
+
+The above plots show the grade from the respective periods compared with if the student was receiving extra school support. The first two plots show that there is a significant difference in the average grades that do or don't receive extra school support. The group that doesn't receive extra support has an average grade of around 11 for period 1 and 2, while the group that does receive extra school support has an average grade of around 7 for period 1 and 10 for period 2, therefore we can conclude that on average, students not receiving extra support tend to perform better. The average grades between the groups for period 2 are actually relatively close, however this is due to outliers for each group that are skewing the means. This supports what is seen by the results of the linear model since for the models for period 1 and period 2, schoolsupyes has p-values lower than 0.05 and a negative coefficient, this shows that the variable extra school support is significant for predicting the grade for period 1 and 2 and with the negative coefficient, it shows that if the student does receive school support the grades tend to be lower. Period 3 differs as the average grades are also 11 and 10 for students not receiving school support and receiving school support respectively, however the linear model shows that school support isn't a significant variable for predicting the grade. This conclusion is also due to outliers since this period has lower and high outliers that are skewing the means.
+
+```{r Visualization for freetime}
+student_data$freetime = factor(student_data$freetime, levels = c(1,2,3,4,5))
+
+ggplot(student_data, aes(x = freetime, y = G1)) + 
+  geom_boxplot(fill = "pink") +
+  labs(x = "Free Time", y = "1st Period Grade (0-20)") + ggtitle("1st Period Grade vs Free Time")
+
+ggplot(student_data, aes(x = freetime, y = G2)) + 
+  geom_boxplot(fill = "navy") +
+  labs(x = "Free Time", y = "2nd Period Grade (0-20)") + ggtitle("2nd Period Grade vs Free Time")
+
+ggplot(student_data, aes(x = freetime, y = G3)) + 
+  geom_boxplot(fill = "maroon") +
+  labs(x = "Free Time", y = "3rd Period Grade (0-20)") + ggtitle("3rd Period Grade vs Free Time")
+
+```
+
+The plots above show the grades for each period with the level of free time that students reported they had. It can be seen from the plots that the averages are all relatively close and that there is no significant affect of free time on the grades of students due to their not being a clear trend of grade differences when compared with different amounts of free time. This conclusion is also supported through the linear models for each grade since for each model, the p-value for free time is greater than 0.05, therefore it can be concluded that free time doesn't have significance in predicting the final grades of the students.
